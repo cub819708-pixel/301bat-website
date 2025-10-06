@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<head>
+    <title>301 Bat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>301 Bat</h1>
+        <nav>
+            <a href="Mubin.html">Home</a>
+            <a href="download.html">Download</a>
+            <a href="About.html">About</a>
+            <a href="Contact.html">Contact</a>
+        </nav>
+    </header>
+    <main>
+        <h2>Today's Matches</h2>
+        <div class="match">
+            <p>Argentina vs Brazil</p>
+            <button>Bet on Argentina</button>
+            <button>Bat on Brazil</button>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2025 301 Bat</p>
+    </footer>
+</body>
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mobin - Car Avoid Game (Demo)</title>
+<style>
+  :root{
+    --bg:#07122a;
+    --card:#0f2746;
+    --accent:#00c0ff;
+    --accent-2:#00ff9b;
+    --danger:#ff4d4d;
+    --muted:#aac8ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter, Arial, sans-serif;
+    background: linear-gradient(180deg,#031021 0%, #07122a 100%);
+    color:#eaf6ff; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  }
+
+  .container{
+    width:100%; max-width:1100px; margin:20px; display:grid;
+    grid-template-columns: 1fr 320px; gap:18px;
+  }
+
+  /* GAME PANEL */
+  .game-card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px; padding:14px; box-shadow:0 8px 30px rgba(2,12,34,0.6);
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .header{display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .title{font-weight:700; font-size:18px;}
+  .sub {color:var(--muted); font-size:13px;}
+
+  /* canvas area */
+  #gameArea{
+    background:linear-gradient(180deg,#0b2238,#071427);
+    border-radius:10px; margin-top:12px; overflow:hidden; position:relative;
+    width:100%; height:520px; border:1px solid rgba(255,255,255,0.03);
+  }
+
+  /* player car & obstacles drawn on canvas */
+
+  /* controls */
+  .controls{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center;}
+  .btn{
+    background:var(--accent); color:#012635; padding:8px 12px; border-radius:8px;
+    border:none; font-weight:700; cursor:pointer;
+    box-shadow:0 6px 10px rgba(0,192,255,0.12);
+  }
+  .btn.secondary{background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.04); box-shadow:none;}
+  .small {font-size:13px; color:var(--muted)}
+
+  /* RIGHT SIDE: Money / Score */
+  .side-card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px; padding:16px; height:520px; display:flex; flex-direction:column; gap:12px;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .balanceBox{background:#071a2b; padding:12px; border-radius:10px; text-align:center}
+  .balanceLabel{font-size:13px; color:var(--muted)}
+  .balanceValue{font-size:28px; font-weight:800; color:var(--accent-2)}
+
+  .liveTicker{flex:1; overflow:auto; padding:8px; background:rgba(255,255,255,0.01); border-radius:8px}
+  .tick{display:flex; justify-content:space-between; padding:8px; border-bottom:1px dashed rgba(255,255,255,0.02); font-size:14px}
+  .tick .amt{font-weight:700; color:var(--accent-2)}
+
+  /* mobile controls */
+  .touch-controls{display:none; gap:12px; justify-content:center; margin-top:10px}
+  .touch-btn{background:rgba(255,255,255,0.04); border-radius:10px; padding:16px 22px; font-weight:800; font-size:18px; color:var(--muted); border:1px solid rgba(255,255,255,0.03);}
+
+  /* overlay Win / Game Over */
+  .overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, rgba(1,2,6,0.6), rgba(1,2,6,0.6)); z-index:30; display:none;
+  }
+  .overlay.show{display:flex}
+  .modal{background:linear-gradient(180deg,#07263f,#052033); padding:20px; border-radius:12px; text-align:center; width:90%; max-width:420px; border:1px solid rgba(255,255,255,0.04)}
+  .modal h2{margin:0 0 8px 0}
+  .modal p{color:var(--muted); margin:0 0 14px 0}
+  .downloadBtn{background:var(--accent-2); color:#012629; padding:10px 16px; border-radius:10px; font-weight:800; border:none; cursor:pointer; text-decoration:none; display:inline-block}
+
+  /* Responsive */
+  @media(max-width:980px){
+    .container{grid-template-columns: 1fr; }
+    .side-card{height:auto}
+    .touch-controls{display:flex}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <!-- GAME PANEL -->
+    <div class="game-card" style="position:relative;">
+      <div class="header">
+        <div>
+          <div class="title">Car Avoid — Mobin Demo</div>
+          <div class="sub">Use ← → keys or on-screen buttons (mobile) to move. Avoid obstacles!</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div class="small">Difficulty:</div>
+          <select id="difficulty" class="small" style="padding:6px; border-radius:8px; background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.03)">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="gameArea">
+        <canvas id="gameCanvas" width="800" height="520" style="display:block; width:100%; height:100%"></canvas>
+
+        <!-- Overlay for Win / Game Over -->
+        <div id="overlay" class="overlay">
+          <div class="modal" id="modalContent">
+            <h2 id="modalTitle">You Win!</h2>
+            <p id="modalMsg">Great job! Claim your download.</p>
+            <a id="downloadBtn" class="downloadBtn" href="file:///C:/Users/user/Documents/Mubin/download.html" target="_blank" rel="noopener noreferrer">Download Now</a>
+            <div style="margin-top:12px;">
+              <button id="playAgainBtn" class="btn secondary" style="margin-right:8px">Play Again</button>
+              <button id="closeModalBtn" class="btn">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="startBtn" class="btn">Start</button>
+        <button id="pauseBtn" class="btn secondary">Pause</button>
+        <button id="resetBtn" class="btn secondary">Reset</button>
+        <div style="margin-left:auto" class="small">Score: <span id="score">0</span></div>
+      </div>
+
+      <!-- Touch controls shown on small screens -->
+      <div class="touch-controls" id="touchControls">
+        <button id="leftTouch" class="touch-btn">◀</button>
+        <button id="rightTouch" class="touch-btn">▶</button>
+      </div>
+    </div>
+
+    <!-- SIDE: Money / Live Ticker -->
+    <div class="side-card">
+      <div class="balanceBox">
+        <div class="balanceLabel">Virtual Money</div>
+        <div class="balanceValue" id="moneyValue">৳ 0</div>
+        <div class="small">Live coins gain while you play (demo only)</div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="addFakeMoney" class="btn">+ Add 500</button>
+        <button id="cashOut" class="btn secondary">Cash Out (Demo)</button>
+      </div>
+
+      <div class="liveTicker" id="ticker">
+        <!-- live ticks -->
+      </div>
+
+      <div style="margin-top:auto; font-size:13px; color:var(--muted);">
+        Tip: Reach score <strong id="winScoreLabel">1200</strong> to WIN and get the download button.
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ------------------------------
+  Car Avoid Game - Frontend Only
+  - Keyboard + Touch controls
+  - Money counter increases while alive
+  - Win overlay appears when score >= WIN_SCORE
+  - Set download URL below
+------------------------------- */
+
+// ====== USER CONFIG: পরিবর্তন করতে এখানে নিজের লিংক বসাও ======
+const downloadUrl = "file:///C:/Users/user/Documents/Mubin/download.html"; // <-- এখানে নিজের URL বসিয়ে দাও
+const WIN_SCORE = 1200; // জেতার জন্য যে স্কোর লাগবে (চাইলে কম/বেশি করো)
+
+// Update download button href dynamically
+document.getElementById('downloadBtn').href = downloadUrl;
+document.getElementById('winScoreLabel').textContent = WIN_SCORE;
+
+// ====== Canvas setup ======
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let cw = canvas.width, ch = canvas.height;
+
+// Scale canvas for responsive display (we keep internal size fixed)
+function resizeCanvas(){
+  const rect = canvas.getBoundingClientRect();
+  // Keep drawing at internal resolution; canvas CSS scales it
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ====== Game state ======
+let running = false;
+let paused = false;
+let score = 0;
+let money = 0;
+let spawnTimer = 0;
+let lastTime = 0;
+let obstacles = [];
+let keys = {left:false,right:false};
+let difficulty = 'normal';
+
+// player car
+const player = {
+  x: cw/2 - 30,
+  y: ch - 120,
+  w: 60,
+  h: 100,
+  speed: 6,
+  color: '#00c0ff'
+};
+
+// obstacle template
+function createObstacle(x, w, h, speed, color){
+  return {x, y: -h, w, h, speed, color};
+}
+
+// difficulty params
+function setDifficulty(d){
+  difficulty = d;
+  if(d==='easy'){ player.speed=6; obstacleSpeedBase=2.4; spawnInterval=1100; }
+  else if(d==='normal'){ player.speed=7; obstacleSpeedBase=3.4; spawnInterval=900; }
+  else { player.speed=8.5; obstacleSpeedBase=4.1; spawnInterval=700; }
+}
+let obstacleSpeedBase = 3.4;
+let spawnInterval = 900; // ms
+
+// ====== UI elements ======
+const scoreEl = document.getElementById('score');
+const moneyEl = document.getElementById('moneyValue');
+const ticker = document.getElementById('ticker');
+const overlay = document.getElementById('overlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalMsg = document.getElementById('modalMsg');
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resetBtn = document.getElementById('resetBtn');
+const difficultySelect = document.getElementById('difficulty');
+const addFakeMoney = document.getElementById('addFakeMoney');
+const cashOut = document.getElementById('cashOut');
+const leftTouch = document.getElementById('leftTouch');
+const rightTouch = document.getElementById('rightTouch');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const closeModalBtn = document.getElementById('closeModalBtn');
+
+// ====== Input handlers ======
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowLeft' || e.key === 'a') keys.left=true;
+  if(e.key === 'ArrowRight' || e.key === 'd') keys.right=true;
+  if(e.key === ' '){ // space to simulate pause/resume
+    e.preventDefault();
+    togglePause();
+  }
+});
+document.addEventListener('keyup', (e)=>{
+  if(e.key === 'ArrowLeft' || e.key === 'a') keys.left=false;
+  if(e.key === 'ArrowRight' || e.key === 'd') keys.right=false;
+});
+
+// touch buttons
+leftTouch.addEventListener('touchstart', (e)=>{ e.preventDefault(); keys.left=true; });
+leftTouch.addEventListener('touchend', (e)=>{ e.preventDefault(); keys.left=false; });
+rightTouch.addEventListener('touchstart', (e)=>{ e.preventDefault(); keys.right=true; });
+rightTouch.addEventListener('touchend', (e)=>{ e.preventDefault(); keys.right=false; });
+
+// on-screen buttons
+startBtn.addEventListener('click', startGame);
+pauseBtn.addEventListener('click', togglePause);
+resetBtn.addEventListener('click', resetGame);
+
+// difficulty change
+difficultySelect.addEventListener('change',(e)=>{ setDifficulty(e.target.value); });
+
+// fake money/cashout
+addFakeMoney.addEventListener('click', ()=>{ money += 500; updateMoneyUI(); addTicker(Added  (demo)); });
+cashOut.addEventListener('click', ()=>{ addTicker(Cash  (demo) ); money = 0; updateMoneyUI(); });
+
+// modal buttons
+playAgainBtn.addEventListener('click', ()=>{ hideOverlay(); resetGame(); startGame(); });
+closeModalBtn.addEventListener('click', ()=>{ hideOverlay(); });
+
+// SET download link (if user updates downloadUrl variable)
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  addTicker('Download button clicked (opens new tab).');
+});
+
+// ====== Game functions ======
+function startGame(){
+  if(running) return;
+  running = true;
+  paused = false;
+  obstacles = [];
+  score = 0;
+  money = 0;
+  spawnTimer = 0;
+  lastTime = performance.now();
+  updateUI();
+  setDifficulty(difficultySelect.value);
+  requestAnimationFrame(loop);
+  addTicker('Game started');
+}
+
+function resetGame(){
+  running = false;
+  paused = false;
+  obstacles = [];
+  score = 0;
+  money = 0;
+  updateUI();
+  clearCanvas();
+  addTicker('Game reset');
+}
+
+function togglePause(){
+  if(!running) return;
+  paused = !paused;
+  pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+  addTicker(paused ? 'Paused' : 'Resumed');
+  if(!paused) {
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+}
+
+function gameOver(){
+  running = false;
+  addTicker('Game Over at score '+score);
+  showOverlay('Game Over', 'You crashed! Try again.');
+}
+
+function winGame(){
+  running = false;
+  addTicker('You WIN! Score: '+score);
+  showOverlay('You Win!', 'Great job — claim your download below.');
+}
+
+// overlay
+function showOverlay(title, msg){
+  modalTitle.textContent = title;
+  modalMsg.textContent = msg;
+  overlay.classList.add('show');
+}
+function hideOverlay(){
+  overlay.classList.remove('show');
+}
+
+// UI helpers
+function updateUI(){
+  scoreEl.textContent = Math.floor(score);
+  moneyEl.textContent = '৳ ' + Math.floor(money);
+}
+function updateMoneyUI(){
+  moneyEl.textContent = '৳ ' + Math.floor(money);
+}
+function addTicker(text){
+  const el = document.createElement('div');
+  el.className = 'tick';
+  const now = new Date();
+  el.innerHTML = 
+  ticker.prepend(el);
+  // keep max 30
+  while(ticker.children.length > 30) ticker.removeChild(ticker.lastChild);
+}
+
+// draw helpers
+function clearCanvas(){
+  ctx.clearRect(0,0,cw,ch);
+  // draw road lanes
+  ctx.fillStyle = '#071427';
+  ctx.fillRect(0,0,cw,ch);
+  // road center lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([20,16]);
+  ctx.beginPath();
+  ctx.moveTo(cw/2, 0);
+  ctx.lineTo(cw/2, ch);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// draw player
+function drawPlayer(){
+  // car body
+  roundRect(ctx, player.x, player.y, player.w, player.h, 8, true, false, player.color);
+  // windshield
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillRect(player.x+8, player.y+12, player.w-16, 28);
+  // wheels
+  ctx.fillStyle = '#111';
+  ctx.fillRect(player.x+6, player.y+player.h-12, 18, 8);
+  ctx.fillRect(player.x+player.w-24, player.y+player.h-12, 18, 8);
+}
+
+// draw obstacle
+function drawObstacle(o){
+  roundRect(ctx, o.x, o.y, o.w, o.h, 6, true, false, o.color);
+  // strip
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(o.x+6, o.y + Math.floor(o.h/4), o.w-12, 6);
+}
+
+// rounded rect helper
+function roundRect(ctx, x, y, w, h, r, fill, stroke, fillColor){
+  if(fillColor) ctx.fillStyle = fillColor;
+  if (r === undefined) r = 5;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  if(fill) ctx.fill();
+  if(stroke) ctx.stroke();
+}
+
+// spawn obstacles
+function spawnObstacle(){
+  // three lanes: left, center, right based on canvas width
+  const laneW = cw / 3;
+  const lanes = [laneW*0.1, laneW*1 + laneW*0.1, laneW*2 + laneW*0.1];
+  const laneIndex = Math.floor(Math.random()*3);
+  const w = 80 + Math.random()*40;
+  const h = 120 + Math.random()*40;
+  const x = lanes[laneIndex] + (laneW - w) / 2;
+  const speed = obstacleSpeedBase + Math.random()*1.8;
+  const colors = ['#ff6b6b','#ffa94d','#ffd43b','#8ce99a','#74c0fc'];
+  const color = colors[Math.floor(Math.random()*colors.length)];
+  obstacles.push(createObstacle(x,w,h,speed,color));
+}
+
+// simple collision detection AABB
+function collides(a,b){
+  return !(a.x + a.w < b.x || a.x > b.x + b.w || a.y + a.h < b.y || a.y > b.y + b.h);
+}
+
+// main loop
+function loop(now){
+  if(!running || paused) return;
+  const dt = now - lastTime;
+  lastTime = now;
+
+  // spawn obstacles
+  spawnTimer += dt;
+  if(spawnTimer >= spawnInterval){
+    spawnTimer = 0;
+    spawnObstacle();
+  }
+
+  // update obstacles
+  for(let i=obstacles.length-1;i>=0;i--){
+    const o = obstacles[i];
+    o.y += o.speed;
+    // remove off-screen
+    if(o.y > ch + 150) obstacles.splice(i,1);
+  }
+
+  // move player left/right by keys
+  if(keys.left) player.x -= player.speed;
+  if(keys.right) player.x += player.speed;
+  // clamp
+  if(player.x < 12) player.x = 12;
+  if(player.x + player.w > cw - 12) player.x = cw - 12 - player.w;
+
+  // collision check
+  for(const o of obstacles){
+    if(collides(player,o)){
+      // hit
+      gameOver();
+      return;
+    }
+  }
+
+  // increase score over time and money as visual reward
+  score += dt * 0.6; // speed of scoring
+  money += dt * 0.02; // coins per ms (visual)
+  // bump money faster for higher difficulty
+  if(difficulty === 'hard') money += dt * 0.015;
+
+  // update UI
+  updateUI();
+
+  // win check
+  if(score >= WIN_SCORE){
+    winGame();
+    return;
+  }
+
+  // draw
+  clearCanvas();
+  // draw road side shading
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillRect(0,0,60,ch);
+  ctx.fillRect(cw-60,0,60,ch);
+
+  // draw obstacles
+  for(const o of obstacles) drawObstacle(o);
+
+  // draw player
+  drawPlayer();
+
+  // small particle or speed lines behind player for effect
+  drawSpeedLines();
+
+  requestAnimationFrame(loop);
+}
+
+// small lines behind car
+function drawSpeedLines(){
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 2;
+  for(let i=0;i<4;i++){
+    ctx.beginPath();
+    ctx.moveTo(player.x + (i*12), player.y + player.h + 4);
+    ctx.lineTo(player.x + (i*12) - 8, player.y + player.h + 20 + (i*4));
+    ctx.stroke();
+  }
+}
+
+// initial clear
+clearCanvas();
+
+// ====== Start/pause/reset initial states ======
+updateUI();
+
+// ====== Touch drag control (allow dragging the car on mobile) ======
+let activeTouchId = null;
+canvas.addEventListener('touchstart', (e)=>{
+  if(!running) return;
+  const t = e.changedTouches[0];
+  activeTouchId = t.identifier;
+  const rect = canvas.getBoundingClientRect();
+  const touchX = (t.clientX - rect.left) * (cw/rect.width);
+  // set player to touch x-center smoothly
+  player.x = touchX - player.w/2;
+});
+canvas.addEventListener('touchmove', (e)=>{
+  if(!running) return;
+  for(const t of e.changedTouches){
+    if(t.identifier === activeTouchId){
+      const rect = canvas.getBoundingClientRect();
+      const touchX = (t.clientX - rect.left) * (cw/rect.width);
+      player.x = touchX - player.w/2;
+    }
+  }
+});
+canvas.addEventListener('touchend', (e)=>{ activeTouchId = null; });
+
+// ====== Helpful UI: show small auto-play demo if not started ======
+let demoTickerAdded = false;
+function addInitialTips(){
+  if(demoTickerAdded) return;
+  addTicker('Use arrow keys or touch buttons to move');
+  addTicker('Reach score ' + WIN_SCORE + ' to win');
+  demoTickerAdded = true;
+}
+addInitialTips();
+
+// play controls add human-friendly behavior
+// allow clicking canvas to start quickly
+canvas.addEventListener('click', ()=>{ if(!running) startGame(); });
+
+// ====== End of script ======
+</script>
+</body>
+</html>

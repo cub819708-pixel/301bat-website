@@ -1,0 +1,41 @@
+body {
+    font-family: Arial;
+    background: #0b1a33;
+    color: white;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background: #1a2a1a;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 10px;
+}
+
+.match {
+    background: #1f345a;
+    margin: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+button {
+    margin: 5px;
+    padding: 8px 15px;
+    background: #0af;
+    border: none;
+    background-repeat: 5px;
+    color: white;
+    cursor: pointer;
+}
+button:hover {
+    background: #08c;
+}
